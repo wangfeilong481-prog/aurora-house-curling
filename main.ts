@@ -1,3 +1,6 @@
+// Aurora House Curling entry point, adapted by its author from the make.fun game kit starter.
+// The curling game itself lives in game/index.html as one self-contained offline page; this
+// program only assembles the submission dossier from game/ and screenshots/ beside it.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -21,6 +24,17 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Author's own preflight: fail loudly if the curling page or its screenshots are missing,
+// instead of handing the judge an empty dossier.
+const ENTRY_TITLE = 'Aurora House Curling';
+for (const required of ['game/index.html', 'screenshots/01-aim.png', 'screenshots/02-sweep.png']) {
+  if (!existsSync(join(here, required))) {
+    console.error(`${ENTRY_TITLE}: missing ${required} beside main.ts`);
+    process.exit(1);
+  }
+}
+console.log(`${ENTRY_TITLE}: assembling dossier into ${out}`);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
